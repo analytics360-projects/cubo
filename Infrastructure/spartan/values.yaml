@@ -7,6 +7,8 @@ image:
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: ""
+  # Optional. If set (sha256:...), the image is pinned by digest and tag is ignored.
+  digest: ""
 
 imagePullSecrets:
   - name: regcred
