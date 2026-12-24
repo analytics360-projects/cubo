@@ -1,4 +1,4 @@
-# CuboIP Analítica (Apache Superset 6.1) - dev-superset-cuboip-01 / 10.19.5.243
+# CuboIP Analítica (Apache Superset 6.1) - dev-superset-cuboip-01 / 10.19.5.162
 # Datos: base cuboip en 10.19.5.100 (rol superset_ro, solo lectura).
 name: cuboip-analitica
 

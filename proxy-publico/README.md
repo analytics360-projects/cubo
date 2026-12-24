@@ -20,7 +20,7 @@ Internet → Cloudflare (proxy naranja, SSL Full strict) → NAT IP pública :44
 |---|---|---|
 | `/` | CuboIP (horus) | `https://10.19.5.244:7143` |
 | `/api/…`, `/notifications`, `/ari`, `/health` | API (amon), con WebSocket | `http://10.19.5.244:7101` |
-| `/analitica/…` | CuboIP Analítica (Superset, `SUPERSET_APP_ROOT=/analitica`) | `https://10.19.5.243` |
+| `/analitica/…` | CuboIP Analítica (Superset, `SUPERSET_APP_ROOT=/analitica`) | `https://10.19.5.162` |
 | `/s3/…` | Archivos (MinIO), solo GET/HEAD con URL firmada | `http://10.19.5.244:7110`, con `Host: minio:9000` |
 | `/api/v1/(chart\|dashboard)/N/thumbnail/` | Miniaturas de Superset (las arma sin subruta) | 302 a `/analitica/api/v1/…` |
 | `/thot/…` | Señalización del video (thot): WebSocket de la app del agente, espectadores y página del celular | `https://10.19.5.244:7143` (nginx de horus → thot), con WebSocket |

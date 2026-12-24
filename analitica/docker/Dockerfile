@@ -1,4 +1,4 @@
-# Superset con marca CuboIP (dev-superset-cuboip-01, 10.19.5.243)
+# Superset con marca CuboIP (dev-superset-cuboip-01, 10.19.5.162)
 FROM apache/superset:6.1.0
 
 USER root

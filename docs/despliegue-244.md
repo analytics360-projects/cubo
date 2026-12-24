@@ -89,7 +89,7 @@ Fuente y detalle: `proxy-publico/README.md` (aún sin versionar).
 | `/` | horus (.244:7143) |
 | `/api/…`, `/notifications`, `/ari`, `/health` | amon (.244:7101), con WebSocket |
 | `/thot/` | WebSocket de la señalización de video, por el nginx de horus |
-| `/analitica/` | Superset en 10.19.5.243 (`SUPERSET_APP_ROOT=/analitica`) |
+| `/analitica/` | Superset en 10.19.5.162 (`SUPERSET_APP_ROOT=/analitica`) |
 | `/s3/` | MinIO (.244:7110), solo GET/HEAD con URL firmada |
 | `/api/VideoInterno`, `/api/Thot/senal/evento` | 403 (uso interno) |
 | `/cubo` | 301 a `/` |
@@ -112,7 +112,7 @@ Fuente y detalle: `proxy-publico/README.md` (aún sin versionar).
   (sin unir a development). Sin ella, las URLs prefirmadas salen con el origen interno y los planos
   y audios no cargan desde fuera.
 
-## CuboIP Analítica (Superset, 10.19.5.243)
+## CuboIP Analítica (Superset, 10.19.5.162)
 
 VM `dev-superset-cuboip-01` (VMID 110), stack en `/opt/cuboip-analitica`
 (`docker compose -p cuboip-analitica`). Lee la base `cuboip` del .100 con el rol de solo lectura

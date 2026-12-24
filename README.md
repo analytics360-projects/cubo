@@ -25,7 +25,7 @@ equipo de validación): `amon/docs/README-sistema.md` en el repo `amon`.
 
 Fuera de `development`, todavía:
 
-- `analitica/`: CuboIP Analítica (Superset 6.1 con la marca de CuboIP, VM 10.19.5.243). Hoy solo
+- `analitica/`: CuboIP Analítica (Superset 6.1 con la marca de CuboIP, VM 10.19.5.162). Hoy solo
   está en la rama `feat/video`, con cambios locales sin commit. Su README es la guía del stack.
 - `proxy-publico/`: configuración de nginx del proxy público (VM 10.19.5.242) y su README. Aún
   **sin versionar**: existe solo en el checkout principal de `cubo`.
@@ -34,7 +34,7 @@ Fuera de `development`, todavía:
 
 | Ambiente | Dónde | Guía |
 |---|---|---|
-| Pruebas y acceso público (`https://cubo.servicios360.com.mx`) | Docker Compose en 10.19.5.244, base en 10.19.5.100, proxy en 10.19.5.242, Superset en 10.19.5.243 | `docs/despliegue-244.md` |
+| Pruebas y acceso público (`https://cubo.servicios360.com.mx`) | Docker Compose en 10.19.5.244, base en 10.19.5.100, proxy en 10.19.5.242, Superset en 10.19.5.162 | `docs/despliegue-244.md` |
 | Cluster | microk8s con los charts de `Infrastructure/` | `Infrastructure/README-video.md` |
 
 ## Reglas

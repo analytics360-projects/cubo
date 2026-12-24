@@ -1,6 +1,6 @@
 """Configuración de Superset con marca CuboIP.
 
-VM dev-superset-cuboip-01 (10.19.5.243, Proxmox 360 VMID 110).
+VM dev-superset-cuboip-01 (10.19.5.162, Proxmox 360 VMID 110).
 Fuente de datos: base `cuboip` en 10.19.5.100 (compartida con el staging del .244)
 mediante el rol de solo lectura `superset_ro`. Ese servidor tiene 1 GB de RAM y
 lo usan más de 25 bases: todo lo que toque la base va cacheado y con límites.
