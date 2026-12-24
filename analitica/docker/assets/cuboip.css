@@ -27,29 +27,96 @@
 }
 
 /* ---------- Acceso: pantalla dividida como en horus ---------- */
-/* De la barra superior solo queda el selector de tema, flotando arriba a la derecha. */
+/* La barra de Superset no se ve en el acceso. Se oculta sin sacarla del DOM: el botón de tema
+   de abajo acciona su submenú de tema (theme-sub-menu), que es quien guarda el modo. */
 body:has(#username) #main-menu {
-  position: fixed;
-  top: 14px;
-  right: 20px;
-  left: auto;
-  z-index: 1000;
-  width: auto;
-  height: auto;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none;
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  visibility: hidden !important;
+  pointer-events: none;
 }
-body:has(#username) #main-menu > .ant-row { display: block; margin: 0 !important; }
-body:has(#username) #main-menu .ant-col-md-16 { display: none !important; }
-body:has(#username) #main-menu .ant-col-md-8 { display: block; flex: none; width: auto; max-width: none; padding: 0 !important; }
-body:has(#username) #main-menu .ant-col-md-8 > div > :not(ul) { display: none !important; }
-body:has(#username) #main-menu .ant-col-md-8 li.ant-menu-submenu:not(:has(> .ant-menu-submenu-title[data-menu-id$="theme-sub-menu"])) { display: none !important; }
-body:has(#username) #main-menu ul.ant-menu { background: transparent !important; border: 0 !important; }
+html.cuboip-cambiando-tema .ant-menu-submenu-popup { visibility: hidden !important; }
+
+/* Idioma y tema arriba a la derecha, iguales a los del acceso de horus
+   (grupo ES | EN y botón de ícono sol / luna; tokens --v-* de horus). */
+:root {
+  --cuboip-v-border: #E5E7EB;
+  --cuboip-v-hover: #F3F4F6;
+  --cuboip-v-text: #17171A;
+  --cuboip-v-muted: #6E7480;
+  --cuboip-v-accent: 23, 23, 26;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-cuboip-tema="light"]) {
+    --cuboip-v-border: #1E2632;
+    --cuboip-v-hover: #1A222D;
+    --cuboip-v-text: #E9EEF4;
+    --cuboip-v-muted: #9DA9B6;
+    --cuboip-v-accent: 34, 211, 238;
+  }
+}
+:root[data-cuboip-tema="dark"] {
+  --cuboip-v-border: #1E2632;
+  --cuboip-v-hover: #1A222D;
+  --cuboip-v-text: #E9EEF4;
+  --cuboip-v-muted: #9DA9B6;
+  --cuboip-v-accent: 34, 211, 238;
+}
+.cuboip-controles {
+  position: fixed;
+  top: 24px;
+  right: 48px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+}
+.cuboip-idiomas {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--cuboip-v-border);
+  border-radius: 8px;
+}
+.cuboip-idiomas button {
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--cuboip-v-muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.cuboip-idiomas button:hover { background: var(--cuboip-v-hover); color: var(--cuboip-v-text); }
+.cuboip-idiomas button[aria-pressed="true"] {
+  background: rgba(var(--cuboip-v-accent), .15);
+  color: rgb(var(--cuboip-v-accent));
+  font-weight: 600;
+}
+.cuboip-btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cuboip-v-muted);
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.cuboip-btn-tema:hover { background: rgba(var(--cuboip-v-accent), .10); color: rgb(var(--cuboip-v-accent)); }
+.cuboip-btn-tema svg { width: 16px; height: 16px; }
+.cuboip-idiomas button:focus-visible,
+.cuboip-btn-tema:focus-visible { outline: 2px solid rgba(var(--cuboip-v-accent), .6); outline-offset: 1px; }
+@media (max-width: 991px) { .cuboip-controles { top: 16px; right: 16px; } }
 body:has(#username) .ant-layout { min-height: 100vh; }
 body:has(#username) main.ant-layout-content {
   display: grid;

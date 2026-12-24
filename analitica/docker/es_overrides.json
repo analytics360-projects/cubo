@@ -13,5 +13,10 @@
   "Filters and controls": "Filtros",
   "Filters": "Filtros",
   "Apply filters": "Aplicar filtros",
-  "Clear all": "Borrar todo"
+  "Clear all": "Borrar todo",
+  "Theme": "Tema",
+  "Match system": "Igual que el sistema",
+  "Clear local theme": "Quitar tema local",
+  "Language": "Idioma",
+  "Languages": "Idiomas"
 }

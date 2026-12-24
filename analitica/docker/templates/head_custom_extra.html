@@ -4,14 +4,34 @@
 <meta name="application-name" content="CuboIP Analítica">
 <link rel="apple-touch-icon" href="{{ cuboip_root }}/static/assets/cuboip/cubo360_192.png">
 {# Cloudflare guarda /static un año: al cambiar cuboip.css hay que subir cuboip_css_v para que se pida de nuevo. #}
-{% set cuboip_css_v = "2026-12-24" %}
+{% set cuboip_css_v = "2026-12-24b" %}
 <link rel="stylesheet" href="{{ cuboip_root }}/static/assets/cuboip/cuboip.css?v={{ cuboip_css_v }}">
 {% import "superset/macros.html" as cuboip_macros %}
-{# Marca <html data-cuboip-tema="light|dark"> según el fondo que pinta el tema activo de Superset,
-   para que cuboip.css siga el selector Claro / Oscuro / Sistema y no solo el sistema operativo.
+{# 1. Marca <html data-cuboip-tema="light|dark"> según el fondo que pinta el tema activo de Superset,
+      para que cuboip.css siga el tema elegido y no solo el del sistema operativo.
+   2. En el acceso pone los controles de idioma (ES | EN) y tema (sol / luna) de horus. El idioma
+      usa /lang/<código> de Superset; el tema acciona el submenú de tema de Superset (oculto), que es
+      quien guarda el modo, y si no lo encuentra guarda el modo y recarga.
    El nonce es obligatorio: la CSP solo permite scripts con nonce ('strict-dynamic'). #}
 <script nonce="{{ cuboip_macros.get_nonce() }}">
 (function () {
+  var RAIZ = {{ cuboip_root | tojson }};
+  var IDIOMAS = ["es", "en"];
+  var TEXTOS = {
+    es: { idioma: "Idioma", es: "Español", en: "English", aClaro: "Cambiar a tema claro", aOscuro: "Cambiar a tema oscuro" },
+    en: { idioma: "Language", es: "Español", en: "English", aClaro: "Switch to light theme", aOscuro: "Switch to dark theme" }
+  };
+  var SVG = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  var SOL = '<svg ' + SVG + '><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/>' +
+    '<path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>' +
+    '<path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+  var LUNA = '<svg ' + SVG + '><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+  function temaActual() {
+    return document.documentElement.getAttribute("data-cuboip-tema") === "light" ? "light" : "dark";
+  }
+
   function marcar() {
     if (!document.body) return;
     var m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
@@ -21,7 +41,100 @@
     if (document.documentElement.getAttribute("data-cuboip-tema") !== tema) {
       document.documentElement.setAttribute("data-cuboip-tema", tema);
     }
+    pintarBotonTema();
   }
+
+  function idiomaActual() {
+    try {
+      var app = document.getElementById("app");
+      var datos = JSON.parse(app.getAttribute("data-bootstrap"));
+      var loc = String((datos.common && datos.common.locale) || "es").slice(0, 2);
+      return IDIOMAS.indexOf(loc) >= 0 ? loc : "es";
+    } catch (e) {
+      return (document.documentElement.lang || "es").slice(0, 2) === "en" ? "en" : "es";
+    }
+  }
+
+  function pintarBotonTema() {
+    var b = document.querySelector(".cuboip-btn-tema");
+    if (!b) return;
+    var t = TEXTOS[idiomaActual()];
+    var oscuro = temaActual() === "dark";
+    var titulo = oscuro ? t.aClaro : t.aOscuro;
+    b.innerHTML = oscuro ? SOL : LUNA;
+    b.title = titulo;
+    b.setAttribute("aria-label", titulo);
+  }
+
+  function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function cambiarTema() {
+    var destino = temaActual() === "dark" ? "default" : "dark";
+    var titulo = document.querySelector('#main-menu [data-menu-id$="theme-sub-menu"]');
+    if (!titulo) return recargarCon(destino);
+    var html = document.documentElement;
+    html.classList.add("cuboip-cambiando-tema");
+    var li = titulo.parentElement;
+    titulo.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    li.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    var intentos = 0;
+    (function buscar() {
+      var item = document.querySelector('.ant-menu-submenu-popup .ant-menu-item[data-menu-id$="-' + destino + '"]');
+      if (item) {
+        item.click();
+        titulo.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+        li.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+        esperar(300).then(function () { html.classList.remove("cuboip-cambiando-tema"); marcar(); });
+      } else if (++intentos < 20) {
+        setTimeout(buscar, 50);
+      } else {
+        html.classList.remove("cuboip-cambiando-tema");
+        recargarCon(destino);
+      }
+    })();
+  }
+
+  function recargarCon(modo) {
+    try { localStorage.setItem("superset-theme-mode", modo); } catch (e) {}
+    location.reload();
+  }
+
+  function ponerControles() {
+    if (document.querySelector(".cuboip-controles") || !document.getElementById("username")) return;
+    var idioma = idiomaActual();
+    var t = TEXTOS[idioma];
+    var caja = document.createElement("div");
+    caja.className = "cuboip-controles";
+    var grupo = document.createElement("div");
+    grupo.className = "cuboip-idiomas";
+    grupo.setAttribute("role", "group");
+    grupo.setAttribute("aria-label", t.idioma);
+    IDIOMAS.forEach(function (l) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = l;
+      b.title = t[l];
+      b.setAttribute("aria-pressed", String(l === idioma));
+      b.addEventListener("click", function () {
+        if (l !== idioma) location.href = RAIZ + "/lang/" + l;
+      });
+      grupo.appendChild(b);
+    });
+    var tema = document.createElement("button");
+    tema.type = "button";
+    tema.className = "cuboip-btn-tema";
+    tema.addEventListener("click", cambiarTema);
+    caja.appendChild(grupo);
+    caja.appendChild(tema);
+    document.body.appendChild(caja);
+    pintarBotonTema();
+  }
+
+  function quitarControles() {
+    var c = document.querySelector(".cuboip-controles");
+    if (c && !document.getElementById("username")) c.remove();
+  }
+
   function iniciar() {
     marcar();
     new MutationObserver(marcar).observe(document.head, { childList: true, subtree: true, characterData: true });
@@ -29,6 +142,10 @@
       var mq = window.matchMedia("(prefers-color-scheme: dark)");
       if (mq.addEventListener) mq.addEventListener("change", function () { setTimeout(marcar, 50); });
     }
+    // El formulario de acceso lo pinta React después de cargar: se vigila el DOM hasta que aparece.
+    ponerControles();
+    new MutationObserver(function () { ponerControles(); quitarControles(); })
+      .observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
   else iniciar();
