@@ -8,17 +8,48 @@
   --cuboip-hero: url("login-hero-light.svg");
   --cuboip-hero-bg: #FFFFFF;
 }
+/* El tema lo decide Superset (selector Claro / Oscuro / Sistema), no solo el sistema operativo:
+   head_custom_extra.html pone data-cuboip-tema en <html> según el fondo que pinta el tema activo.
+   Sin ese atributo (script bloqueado) se sigue el modo del sistema operativo. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-cuboip-tema="light"]) {
     --cuboip-brand: #B9D03C;
     --cuboip-accent: #22D3EE;
     --cuboip-hero: url("login-hero-dark.svg");
     --cuboip-hero-bg: #0C1016;
   }
 }
+:root[data-cuboip-tema="dark"] {
+  --cuboip-brand: #B9D03C;
+  --cuboip-accent: #22D3EE;
+  --cuboip-hero: url("login-hero-dark.svg");
+  --cuboip-hero-bg: #0C1016;
+}
 
 /* ---------- Acceso: pantalla dividida como en horus ---------- */
-body:has(#username) #main-menu { display: none; }
+/* De la barra superior solo queda el selector de tema, flotando arriba a la derecha. */
+body:has(#username) #main-menu {
+  position: fixed;
+  top: 14px;
+  right: 20px;
+  left: auto;
+  z-index: 1000;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+body:has(#username) #main-menu > .ant-row { display: block; margin: 0 !important; }
+body:has(#username) #main-menu .ant-col-md-16 { display: none !important; }
+body:has(#username) #main-menu .ant-col-md-8 { display: block; flex: none; width: auto; max-width: none; padding: 0 !important; }
+body:has(#username) #main-menu .ant-col-md-8 > div > :not(ul) { display: none !important; }
+body:has(#username) #main-menu .ant-col-md-8 li.ant-menu-submenu:not(:has(> .ant-menu-submenu-title[data-menu-id$="theme-sub-menu"])) { display: none !important; }
+body:has(#username) #main-menu ul.ant-menu { background: transparent !important; border: 0 !important; }
 body:has(#username) .ant-layout { min-height: 100vh; }
 body:has(#username) main.ant-layout-content {
   display: grid;

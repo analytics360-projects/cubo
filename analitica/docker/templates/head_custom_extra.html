@@ -3,4 +3,34 @@
 <meta name="theme-color" content="#3E5E26">
 <meta name="application-name" content="CuboIP Analítica">
 <link rel="apple-touch-icon" href="{{ cuboip_root }}/static/assets/cuboip/cubo360_192.png">
-<link rel="stylesheet" href="{{ cuboip_root }}/static/assets/cuboip/cuboip.css">
+{# Cloudflare guarda /static un año: al cambiar cuboip.css hay que subir cuboip_css_v para que se pida de nuevo. #}
+{% set cuboip_css_v = "2026-12-24" %}
+<link rel="stylesheet" href="{{ cuboip_root }}/static/assets/cuboip/cuboip.css?v={{ cuboip_css_v }}">
+{% import "superset/macros.html" as cuboip_macros %}
+{# Marca <html data-cuboip-tema="light|dark"> según el fondo que pinta el tema activo de Superset,
+   para que cuboip.css siga el selector Claro / Oscuro / Sistema y no solo el sistema operativo.
+   El nonce es obligatorio: la CSP solo permite scripts con nonce ('strict-dynamic'). #}
+<script nonce="{{ cuboip_macros.get_nonce() }}">
+(function () {
+  function marcar() {
+    if (!document.body) return;
+    var m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
+    if (!m || m.length < 3 || (m.length > 3 && Number(m[3]) === 0)) return;
+    var lum = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255;
+    var tema = lum < 0.5 ? "dark" : "light";
+    if (document.documentElement.getAttribute("data-cuboip-tema") !== tema) {
+      document.documentElement.setAttribute("data-cuboip-tema", tema);
+    }
+  }
+  function iniciar() {
+    marcar();
+    new MutationObserver(marcar).observe(document.head, { childList: true, subtree: true, characterData: true });
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener) mq.addEventListener("change", function () { setTimeout(marcar, 50); });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
+  else iniciar();
+})();
+</script>
