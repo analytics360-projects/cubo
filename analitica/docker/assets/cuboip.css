@@ -25,6 +25,13 @@
   --cuboip-hero: url("login-hero-dark.svg");
   --cuboip-hero-bg: #0C1016;
 }
+/* Panel del acceso en inglés (data-cuboip-idioma lo pone head_custom_extra.html con el idioma de Superset).
+   El orden importa: claro, luego oscuro por sistema y al final oscuro elegido. */
+:root[data-cuboip-idioma="en"]:not([data-cuboip-tema="dark"]) { --cuboip-hero: url("login-hero-light-en.svg"); }
+@media (prefers-color-scheme: dark) {
+  :root[data-cuboip-idioma="en"]:not([data-cuboip-tema="light"]) { --cuboip-hero: url("login-hero-dark-en.svg"); }
+}
+:root[data-cuboip-idioma="en"][data-cuboip-tema="dark"] { --cuboip-hero: url("login-hero-dark-en.svg"); }
 
 /* ---------- Acceso: pantalla dividida como en horus ---------- */
 /* La barra de Superset no se ve en el acceso. Se oculta sin sacarla del DOM: el botón de tema

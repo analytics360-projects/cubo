@@ -4,7 +4,7 @@
 <meta name="application-name" content="CuboIP Analítica">
 <link rel="apple-touch-icon" href="{{ cuboip_root }}/static/assets/cuboip/cubo360_192.png">
 {# Cloudflare guarda /static un año: al cambiar cuboip.css hay que subir cuboip_css_v para que se pida de nuevo. #}
-{% set cuboip_css_v = "2026-12-24b" %}
+{% set cuboip_css_v = "2026-12-24c" %}
 <link rel="stylesheet" href="{{ cuboip_root }}/static/assets/cuboip/cuboip.css?v={{ cuboip_css_v }}">
 {% import "superset/macros.html" as cuboip_macros %}
 {# 1. Marca <html data-cuboip-tema="light|dark"> según el fondo que pinta el tema activo de Superset,
@@ -136,6 +136,8 @@
   }
 
   function iniciar() {
+    // Idioma activo en <html>: cuboip.css elige el panel del acceso en español o inglés.
+    document.documentElement.setAttribute("data-cuboip-idioma", idiomaActual());
     marcar();
     new MutationObserver(marcar).observe(document.head, { childList: true, subtree: true, characterData: true });
     if (window.matchMedia) {
