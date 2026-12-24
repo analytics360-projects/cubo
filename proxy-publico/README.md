@@ -25,7 +25,12 @@ Internet → Cloudflare (proxy naranja, SSL Full strict) → NAT IP pública :44
 | `/api/v1/(chart\|dashboard)/N/thumbnail/` | Miniaturas de Superset (las arma sin subruta) | 302 a `/analitica/api/v1/…` |
 | `/thot/…` | Señalización del video (thot): WebSocket de la app del agente, espectadores y página del celular | `https://10.19.5.244:7143` (nginx de horus → thot), con WebSocket |
 | `/api/VideoInterno` | bloqueado (solo go2rtc por dentro) | 403 |
-| `/api/Thot/senal/evento` | bloqueado (avisos internos thot → amon) | 403 |
+| `/api/Thot/senal/…` | bloqueado (rutas internas de thot: avisos, canje del enlace, celular, grabación) | 403 |
+| `/api/hu/interno/…` | bloqueado (endpoints internos de ra-hu, transcripción) | 403 |
+| `/api/Bolide/eventos…` (HTTP, sin redirección a HTTPS) | Empuje de eventos de los NVR Bolide; lo autentica el token del equipo | `http://10.19.5.244:7101` |
+| `/API/HttpListening/KeepLive` (HTTP) | Latido de los NVR Bolide: se contesta 200 y se anota en el log | respuesta fija |
+| `/pbx-ws` | Softphone de horus: SIP sobre WebSocket al Asterisk del laboratorio (solo `/ws`, no ARI) | `http://10.19.5.244:8088/ws` |
+| `/ia-webhook/v1/clasificacion/resultado` (solo POST), `/ia-webhook/health` (solo GET) | Webhook de IA de Vanguardia / TI Latina; el resto de `/ia-webhook/` da 404 | `http://10.19.5.115:32010` (QA PCM) |
 | `/cubo` | redirige a `/` | 301 |
 | Otro host o acceso por IP | se cierra sin responder | — |
 
