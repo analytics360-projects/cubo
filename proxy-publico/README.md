@@ -30,7 +30,7 @@ Internet → Cloudflare (proxy naranja, SSL Full strict) → NAT IP pública :44
 | `/api/Bolide/eventos…` (HTTP, sin redirección a HTTPS) | Empuje de eventos de los NVR Bolide; lo autentica el token del equipo | `http://10.19.5.244:7101` |
 | `/API/HttpListening/KeepLive` (HTTP) | Latido de los NVR Bolide: se contesta 200 y se anota en el log | respuesta fija |
 | `/pbx-ws` | Softphone de horus: SIP sobre WebSocket al Asterisk del laboratorio (solo `/ws`, no ARI) | `http://10.19.5.244:8088/ws` |
-| `/ia-webhook/v1/clasificacion/resultado` (solo POST), `/ia-webhook/health` (solo GET) | Webhook de IA de Vanguardia / TI Latina; el resto de `/ia-webhook/` da 404 | `http://10.19.5.115:32010` (QA PCM) |
+| `/ia-webhook/v1/clasificacion/resultado` (solo POST), `/ia-webhook/health` (solo GET) | Webhook de IA de Vanguardia / TI Latina; el resto de `/ia-webhook/` da 404 | `http://10.19.5.140:32010` (dev-k8s-pcm-01) |
 | `/cubo` | redirige a `/` | 301 |
 | Otro host o acceso por IP | se cierra sin responder | — |
 
