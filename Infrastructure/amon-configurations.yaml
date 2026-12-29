@@ -16,7 +16,7 @@ data:
   pbx_username: 'asterisk'
   pbx_password: 'asterisk'
   pbx_ip: '10.19.5.138'
-  minio_endpoint: '10.19.5.96:9000'
+  minio_endpoint: '10.19.5.152:9000'
   # Origen con el que el navegador descarga de MinIO a través del proxy público
   # (inf-proxy-cuboip-01: /s3 → MinIO con el Host de minio_endpoint). Vacío = URL interna.
   minio_public_url: '/s3'

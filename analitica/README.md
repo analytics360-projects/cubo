@@ -10,7 +10,7 @@ Superset con la marca de CuboIP para tableros, reportes programados y alertas so
 | Subruta | `SUPERSET_APP_ROOT=/analitica` en `.env`. Superset 6.1 antepone la subruta dos veces al logo y arma las miniaturas sin ella: `nginx/default.conf` corrige ambos |
 | Acceso SSH | `ubuntu@10.19.5.162` con la llave de `heber@mac` |
 | Directorio | `/opt/cuboip-analitica` |
-| Datos | base `cuboip` en 10.19.5.100 (la misma que usa el staging del .244), rol **`superset_ro`** de solo lectura |
+| Datos | base `cuboip` en 10.19.5.151 (la misma que usa el staging del .244), rol **`superset_ro`** de solo lectura |
 
 ## Servicios (`docker compose -p cuboip-analitica`)
 

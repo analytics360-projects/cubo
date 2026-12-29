@@ -2,15 +2,15 @@
 
 ```
 Internet → Cloudflare (proxy naranja, SSL Full strict) → NAT IP pública :443/:80
-        → inf-proxy-cuboip-01 (10.19.5.242, nginx) → sistemas internos
+        → inf-proxy-cuboip-01 (10.19.5.150, nginx) → sistemas internos
 ```
 
 | | |
 |---|---|
 | Dominio | `cubo.servicios360.com.mx` (único) |
 | VM | `inf-proxy-cuboip-01`, Proxmox 360 (10.19.5.11), VMID 121, 2 vCPU / 4 GB / 20 GB, Ubuntu 24.04 |
-| IP | 10.19.5.242/24, gw 10.19.5.1, DNS 10.19.5.250 |
-| SSH | `ubuntu@10.19.5.242` con la llave de `heber@mac`, solo desde 10.19.0.0/16 |
+| IP | 10.19.5.150/24, gw 10.19.5.1, DNS 10.19.5.250 |
+| SSH | `ubuntu@10.19.5.150` con la llave de `heber@mac`, solo desde 10.19.0.0/16 |
 | Config | `/etc/nginx/conf.d/cuboip-publico.conf` (fuente: `nginx/cuboip-publico.conf`) |
 | Certificado | `/etc/nginx/tls/origin.crt` y `origin.key` (Origin CA de Cloudflare) |
 
@@ -41,7 +41,7 @@ Orden: `/analitica/` lleva la diagonal final para no atrapar `/analiticas-ia` de
 amon firma contra `MINIO_ENDPOINT` y, con `MINIO_PUBLIC_URL=/s3`, cambia el origen de la URL por `/s3`
 (rama `feat/minio-url-publica` de amon). La firma cubre el Host y la ruta exactos. Por eso el proxy
 quita `/s3` de la ruta **cruda** (`$request_uri`, sin normalizar `//` ni `%XX`) y reenvía con el Host
-de `MINIO_ENDPOINT`: `minio:9000` en el staging, `10.19.5.96:9000` en microk8s. Si cambia el endpoint,
+de `MINIO_ENDPOINT`: `minio:9000` en el staging, `10.19.5.152:9000` en microk8s. Si cambia el endpoint,
 cambia también `proxy_set_header Host` en `location ^~ /s3/`.
 
 ## Balanceo

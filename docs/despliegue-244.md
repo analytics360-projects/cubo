@@ -5,7 +5,7 @@ El .244 corre CuboIP completo con Docker Compose y es lo que se publica en
 
 ```
 Internet ── Cloudflare (proxy, TLS; Origin Rule al puerto 32443) ── NAT 186.96.163.115:32443/7878
-        ── proxy público 10.19.5.242 (nginx) ──┬─ /            → horus   .244:7143
+        ── proxy público 10.19.5.150 (nginx) ──┬─ /            → horus   .244:7143
                                                ├─ /api /notifications /ari /health → amon .244:7101
                                                ├─ /thot/       → horus .244:7143 → thot (WebSocket)
                                                ├─ /s3/         → MinIO   .244:7110
@@ -18,7 +18,7 @@ Paneles de alarma (mafdet, en desarrollo)    ── NAT 3011-3013 → amon .244:
 | | |
 |---|---|
 | Servidor | `skynet`, 10.19.5.244: 32 CPU, 61 GB RAM, NVIDIA RTX A5000 24 GB, Docker con runtime de NVIDIA |
-| Base de datos | PostgreSQL 14 en **10.19.5.100**, base `cuboip` (pgvector, PostGIS, pg_trgm). Servidor compartido con poca RAM: nada de pruebas de carga contra él. El 5432 del .244 es de otro proyecto. |
+| Base de datos | PostgreSQL 14 en **10.19.5.151**, base `cuboip` (pgvector, PostGIS, pg_trgm). Servidor compartido con poca RAM: nada de pruebas de carga contra él. El 5432 del .244 es de otro proyecto. |
 | Carpeta | `/srv/cuboip` (LV propio de 200 GB en `/etc/fstab`) |
 | Compose | proyecto **`cuboip`**: contenedores `cuboip-*`, red `cuboip-net`. En el servidor corren otros proyectos (CVAT, vitra, capdocs, pce-*, otro go2rtc y otro Ollama): no tocar nada que no empiece por `cuboip-`. |
 | Puertos | solo el rango 7100-7199 (más 3131 de wadjet) |
@@ -66,8 +66,8 @@ del ambiente y debe cambiarse al entrar. No se escribe en ningún documento.
 
 | Público | Destino | Para | Estado |
 |---|---|---|---|
-| 32443/tcp | 10.19.5.242:443 | Proxy público (HTTPS). Cloudflare llega aquí por la Origin Rule; el proxy solo acepta 443 desde rangos de Cloudflare | Hecho |
-| 7878/tcp | 10.19.5.242:80 | Proxy público (HTTP → 301 a HTTPS) | Hecho |
+| 32443/tcp | 10.19.5.150:443 | Proxy público (HTTPS). Cloudflare llega aquí por la Origin Rule; el proxy solo acepta 443 desde rangos de Cloudflare | Hecho |
+| 7878/tcp | 10.19.5.150:80 | Proxy público (HTTP → 301 a HTTPS) | Hecho |
 | 3001/tcp | 10.19.5.244:3131 | wadjet (botones Eview; comando "Servidor GPRS" = `ip,186.96.163.115,3001`) | Hecho, probado desde internet |
 | 3478/udp y 3478/tcp | 10.19.5.244:7178 | coturn (TURN/STUN) | **Pendiente** (equipo de red) |
 | 7180-7199/udp | 10.19.5.244:7180-7199 (1:1) | Relevo de coturn | **Pendiente** (equipo de red) |
@@ -78,7 +78,7 @@ del ambiente y debe cambiarse al entrar. No se escribe en ningún documento.
 Lo que es TCP o UDP crudo (equipos, paneles, TURN) no pasa por Cloudflare: va directo por NAT.
 La IP pública puede ser dinámica; conviene un DNS sin proxy de Cloudflare para los equipos de campo.
 
-## Dominio y proxy público (10.19.5.242)
+## Dominio y proxy público (10.19.5.150)
 
 Un solo dominio, `cubo.servicios360.com.mx`; la ruta decide el sistema. VM
 `inf-proxy-cuboip-01` (Proxmox 360, VMID 121), nginx en `/etc/nginx/conf.d/cuboip-publico.conf`.
