@@ -1,0 +1,13 @@
+{{- range $n := list "uploads" "storage" }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Chart.Name }}-{{ $n }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: {{ $.Values.persistence.storageClass }}
+  resources:
+    requests:
+      storage: {{ index $.Values.persistence $n }}
+{{- end }}
