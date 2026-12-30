@@ -1,0 +1,30 @@
+# Harald (repo analytics360-projects/harald). Rails en el puerto 3000.
+# El entrypoint corre db:create, db:migrate y db:seed antes de levantar el servidor.
+image:
+  repository: heberestrada/images
+  pullPolicy: IfNotPresent
+  # ArgoCD fija la etiqueta por digest: harald_beta@sha256:... (dev) o harald_latest@sha256:... (QA)
+  tag: "harald_beta"
+
+imagePullSecrets:
+  - name: regcred-dockerhub
+
+# Todas las variables (base, redis, SECRET_KEY_BASE, tokens) van en un Secret creado fuera del repo.
+envSecret: harald-env
+
+service:
+  type: NodePort
+  port: 3000
+  nodeport: 32000
+
+persistence:
+  storageClass: local-path
+  uploads: 5Gi
+  storage: 5Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
