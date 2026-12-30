@@ -1,7 +1,7 @@
 """Configuración de Superset con marca CuboIP.
 
-VM dev-superset-cuboip-01 (10.19.5.243, Proxmox 360 VMID 110).
-Fuente de datos: base `cuboip` en 10.19.5.100 (compartida con el staging del .244)
+VM dev-superset-cuboip-01 (10.19.5.162, Proxmox 360 VMID 110).
+Fuente de datos: base `cuboip` en 10.19.5.151 (compartida con el staging del .244)
 mediante el rol de solo lectura `superset_ro`. Ese servidor tiene 1 GB de RAM y
 lo usan más de 25 bases: todo lo que toque la base va cacheado y con límites.
 """
@@ -33,7 +33,7 @@ SQLLAB_ASYNC_TIME_LIMIT_SEC = 300
 ENABLE_PROXY_FIX = True
 PREFERRED_URL_SCHEME = "https"
 WEBDRIVER_BASEURL = f"http://superset:8088{_ROOT}/"
-WEBDRIVER_BASEURL_USER_FRIENDLY = env("SUPERSET_PUBLIC_URL", "https://10.19.5.243/")
+WEBDRIVER_BASEURL_USER_FRIENDLY = env("SUPERSET_PUBLIC_URL", "https://cubo.servicios360.com.mx/analitica/")
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_SAMESITE = "Lax"
 TALISMAN_ENABLED = True

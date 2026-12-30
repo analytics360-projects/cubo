@@ -9,7 +9,7 @@ Convenciones:
   resuelve el color de la serie por el nombre visible y el choque le hace ignorar el color
   del tablero (pasó con "Sin conexión" en cámaras).
 - En tablas grandes el filtro de tiempo se empuja al SQL con Jinja (from_dttm/to_dttm)
-  para no recorrer toda la tabla en el servidor compartido 10.19.5.100.
+  para no recorrer toda la tabla en el servidor compartido 10.19.5.151.
 """
 
 TZ = "America/Mexico_City"

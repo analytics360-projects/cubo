@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gps-gateway
+description: Pasarela TCP Eview EV-07B -> webhook de harald (Mujer Segura)
+type: application
+version: 0.1.0
+appVersion: "gps-gateway_beta"

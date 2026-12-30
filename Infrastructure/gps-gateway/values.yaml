@@ -1,0 +1,33 @@
+# Pasarela TCP de botones de panico (repo analytics360-projects/gps-gateway).
+image:
+  repository: heberestrada/images
+  pullPolicy: IfNotPresent
+  # Jenkins / ArgoCD fijan la etiqueta por digest: gps-gateway_beta@sha256:... o gps-gateway_latest@sha256:...
+  tag: "gps-gateway_beta"
+
+imagePullSecrets:
+  - name: regcred-dockerhub
+
+replicaCount: 1
+
+# URL del webhook de harald en el mismo cluster/namespace.
+harald:
+  webhook: "http://harald:3000/api/v1/gps/webhook/tcp_report"
+
+# El token (X-Gateway-Token) va en un Secret creado fuera del repo:
+#   kubectl create secret generic gps-gateway-secret --from-literal=gateway_token=...
+secret:
+  name: gps-gateway-secret
+  key: gateway_token
+
+service:
+  type: NodePort
+  port: 5001
+  nodeport: 32002
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
