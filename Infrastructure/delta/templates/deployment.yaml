@@ -27,7 +27,6 @@ spec:
       serviceAccountName: {{ include "Delta.Api.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
-      hostname: hostname
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
@@ -56,6 +55,12 @@ spec:
             successThreshold: 1
             failureThreshold: 3
           env:
+            # Cada pod con su propio nombre: delta usa HOSTNAME como identidad del lease de ARI.
+            # Con un hostname fijo las replicas compartian el lease y peleaban por el WebSocket.
+            - name: HOSTNAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
             - name: POSTGRESCONNECTIONSTRING
               valueFrom:
                 configMapKeyRef:
@@ -116,11 +121,6 @@ spec:
                 configMapKeyRef:
                   name: delta-configurations
                   key: pbx_ip
-            - name: PBXCONNECTIONSTRING
-              valueFrom:
-                configMapKeyRef:
-                  name: delta-configurations
-                  key: pbxconnectionstring
             - name: MINIO_ENDPOINT
               valueFrom:
                 configMapKeyRef:
