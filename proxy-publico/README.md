@@ -71,12 +71,17 @@ sudo nginx -t && sudo systemctl reload nginx
 Después se cambia SSL/TLS a **Full (strict)**. Mientras siga el certificado autofirmado provisional,
 usa **Full**, nunca Flexible.
 
+Estado al 2027-01-01: el proxy sigue con el autofirmado provisional, **vencido desde el 2026-10-30**.
+El procedimiento completo, con comprobaciones y reversa, está en
+[`docs/red-nat-turn-mafdet-origin-ca.md`](../docs/red-nat-turn-mafdet-origin-ca.md).
+
 ## Límites conocidos
 
 - Cloudflare no pasa UDP. El video de celulares por datos móviles va por WebSocket (`/thot/`); con
   la app del agente en segundo plano hace falta TURN, que va directo por NAT y no por este proxy:
-  coturn en el .244 (7178, relevo 7180-7199/udp). **Pendiente** el NAT 3478 udp/tcp → 7178 y
-  7180-7199/udp. Ver `docs/despliegue-244.md`.
+  coturn en el .244 (7178, relevo 7180-7199/udp). El NAT 3478 udp/tcp → 7178 está hecho; del
+  relevo solo está abierto el 7181/udp y falta el rango 7180-7199/udp. Ver
+  `docs/red-nat-turn-mafdet-origin-ca.md`.
 - WebRTC (UDP 7155 en el .244) no pasa por Cloudflare. El video cae en automático a MSE por WebSocket,
   que sí pasa. Lo que se pierde es el audio hacia la cámara.
 - Mientras amon no tenga `MINIO_PUBLIC_URL`, las URLs prefirmadas siguen con el origen interno

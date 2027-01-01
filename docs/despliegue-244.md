@@ -11,8 +11,9 @@ Internet ── Cloudflare (proxy, TLS; Origin Rule al puerto 32443) ── NAT 
                                                ├─ /s3/         → MinIO   .244:7110
                                                └─ /analitica/  → Superset .243
 Equipos de campo (TCP crudo, sin Cloudflare) ── NAT 186.96.163.115:3001 → wadjet .244:3131
-Celulares (TURN, UDP)                        ── NAT 3478 → coturn .244:7178 (Pendiente)
-Paneles de alarma (mafdet, en desarrollo)    ── NAT 3011-3013 → amon .244:7151-7153 (Pendiente)
+NVR externos (RTMP, sin Cloudflare)          ── NAT 186.96.163.115:1935 → go2rtc .244:7156
+Celulares (TURN, UDP)                        ── NAT 3478 → coturn .244:7178 (relevo: solo 7181/udp, falta el rango)
+Paneles de alarma (mafdet)                   ── NAT 3011-3013 → amon .244:7151-7153 (abierto a todo internet)
 ```
 
 | | |
@@ -43,7 +44,7 @@ del ambiente y debe cambiarse al entrar. No se escribe en ningún documento.
 |---|---|---|
 | `cuboip-horus` | **7143** (HTTPS), 7100 (HTTP → 301 a HTTPS) | Front (nginx). Hace de proxy en el mismo origen de `/api`, `/notifications`, `/ari` (amon) y `/thot/` (thot). Certificado de la CA propia "CuboIP Desarrollo CA" para el acceso por IP; por el dominio el certificado lo presenta Cloudflare. |
 | `cuboip-amon` | **7101** (HTTP) | API .NET. Aplica migraciones EF al arrancar. Salud: `/health`. |
-| `cuboip-go2rtc` | **7155** tcp/udp (WebRTC), 127.0.0.1:7102 (API, solo depuración) | Video de las cámaras. Candidato ICE `10.19.5.244:7155`. |
+| `cuboip-go2rtc` | **7155** tcp/udp (WebRTC), **7156** (RTMP de entrada), 127.0.0.1:7102 (API, solo depuración) | Video de las cámaras. Candidato ICE `10.19.5.244:7155`. RTMP: `rtmp: listen ":1935"` y un stream fijo por equipo externo (`bolide_<sitio>_<hex>`, el nombre hace de llave y no se versiona); hoy el del tótem de FONZ. |
 | `cuboip-minio` | **7110** (S3), **7111** (consola) | Almacenamiento de amon (bucket `cuboip`). |
 | `cuboip-redis` | — | Caché, pases de video, anillo de llaves, líder. |
 | `cuboip-ra-recorder` / `cuboip-ra-media` | — | Grabación continua y servidor de medios (solo amon, con token). |
@@ -69,11 +70,16 @@ del ambiente y debe cambiarse al entrar. No se escribe en ningún documento.
 | 32443/tcp | 10.19.5.150:443 | Proxy público (HTTPS). Cloudflare llega aquí por la Origin Rule; el proxy solo acepta 443 desde rangos de Cloudflare | Hecho |
 | 7878/tcp | 10.19.5.150:80 | Proxy público (HTTP → 301 a HTTPS) | Hecho |
 | 3001/tcp | 10.19.5.244:3131 | wadjet (botones Eview; comando "Servidor GPRS" = `ip,186.96.163.115,3001`) | Hecho, probado desde internet |
-| 3478/udp y 3478/tcp | 10.19.5.244:7178 | coturn (TURN/STUN) | **Pendiente** (equipo de red) |
-| 7180-7199/udp | 10.19.5.244:7180-7199 (1:1) | Relevo de coturn | **Pendiente** (equipo de red) |
-| 3011/tcp | 10.19.5.244:7151 | mafdet SIA-DC | **Pendiente**; mafdet en desarrollo |
-| 3012/tcp | 10.19.5.244:7152 | mafdet Visonic / Contact ID | **Pendiente**; mafdet en desarrollo |
-| 3013/tcp | 10.19.5.244:7153 | mafdet MLR2 | **Pendiente**; mafdet en desarrollo |
+| 3478/udp y 3478/tcp | 10.19.5.244:7178 | coturn (TURN/STUN). Regla `cuboip-qa-turn` | Hecho (2026-10-27: el STUN binding responde desde internet) |
+| 7181/udp | 10.19.5.244:7181 | Relevo de coturn. Regla `cuboip-qa-turn-udp` | **Incompleto**: coturn releva en 7180-7199/udp y solo está abierto el 7181. Falta ampliar la regla al rango 7180-7199/udp 1:1 |
+| 1935/tcp y 1935/udp | 10.19.5.244:7156 | go2rtc RTMP de entrada (video empujado por el NVR Bolide de FONZ: `rtmp://186.96.163.115:1935/<stream>/live`; el NVR rechaza la URL de un solo nivel). Regla `cuboip-qa-rtmp` | Hecho, probado desde internet (2026-11-20). El 7156 público se cerró ese mismo día |
+| 3011/tcp | 10.19.5.244:7151 | mafdet SIA-DC. Regla `cuboip-qa-sia` | Hecho (2026-10-27). **Abierto a todo internet** |
+| 3012/tcp | 10.19.5.244:7152 | mafdet Visonic / Contact ID. Regla `cuboip-qa-visonic` | Hecho (2026-10-27). **Abierto a todo internet** |
+| 3013/tcp | 10.19.5.244:7153 | mafdet MLR2. Regla `cuboip-qa-mlr2` | Hecho (2026-10-27). **Abierto a todo internet** |
+
+Reglas según el inventario del router (Ruijie EG310GH-P-E, 10.19.5.1) del 2026-12-28. El router no
+permite limitar una regla por IP de origen. Lo que falta y el cambio exacto propuesto está en
+[`red-nat-turn-mafdet-origin-ca.md`](red-nat-turn-mafdet-origin-ca.md).
 
 Lo que es TCP o UDP crudo (equipos, paneles, TURN) no pasa por Cloudflare: va directo por NAT.
 La IP pública puede ser dinámica; conviene un DNS sin proxy de Cloudflare para los equipos de campo.
@@ -106,8 +112,10 @@ Fuente y detalle: `proxy-publico/README.md` (aún sin versionar).
   celulares por datos móviles usa WebSocket o TURN.
 - El service worker de horus no atiende `/analitica`, `/api`, `/s3`, `/notifications`, `/ari` ni
   `/health`; si un navegador viejo sigue mostrando horus en `/analitica`, basta recargar.
-- **Pendiente:** certificado Origin CA de Cloudflare en el proxy (hoy autofirmado provisional; SSL
-  en Full, no Full strict).
+- **Pendiente:** certificado Origin CA de Cloudflare en el proxy. Hoy presenta el autofirmado
+  provisional, **vencido desde el 2026-10-30** (consultado con `openssl s_client` el 2027-01-01);
+  el sitio sigue abriendo solo porque Cloudflare está en Full, que no valida el certificado del
+  origen. Procedimiento en [`red-nat-turn-mafdet-origin-ca.md`](red-nat-turn-mafdet-origin-ca.md).
 - **Pendiente:** `MINIO_PUBLIC_URL=/s3` en amon. Solo existe en la rama `feat/minio-url-publica`
   (sin unir a development). Sin ella, las URLs prefirmadas salen con el origen interno y los planos
   y audios no cargan desde fuera.
@@ -251,15 +259,17 @@ creados; puede repetirse. Un `restart` no basta: hay que recrear.
   `https://cubo.servicios360.com.mx/health`.
 - Cámaras: `camaras.video_estado` o `GET api/Video/{id}/fuente`.
 - Video del agente que no abre fuera de la LAN: revisar `THOT_URL_EMISOR` (debe ser el dominio
-  público) y el NAT de TURN (Pendiente): con TURN configurado la app no usa el camino por el
-  servidor, así que sin esa NAT el video por datos móviles no conecta.
+  público) y el NAT de TURN: con TURN configurado la app no usa el camino por el servidor. El 3478
+  está abierto, pero del relevo solo el 7181/udp: una sesión a la que coturn le asigne otro puerto
+  del rango 7180-7199 no conecta por datos móviles.
 - Disco raíz: las imágenes de Docker viven en `/` y hay poco espacio; no dejar imágenes viejas.
 
 ## Pendientes
 
-- **Pendiente:** NAT de TURN (3478 udp/tcp → 7178 y 7180-7199/udp).
-- **Pendiente:** NAT de mafdet (3011-3013 → 7151-7153) y el propio mafdet (en desarrollo).
-- **Pendiente:** Origin CA de Cloudflare en el proxy y SSL Full (strict).
+- **Pendiente:** NAT del relevo de TURN: ampliar 7181/udp a 7180-7199/udp (el 3478 udp/tcp → 7178 ya está).
+- **Pendiente:** limitar mafdet (3011-3013 → 7151-7153, NAT ya hecha) a las IP de las centrales.
+- **Pendiente:** Origin CA de Cloudflare en el proxy (el autofirmado venció el 2026-10-30) y SSL Full (strict).
+- Detalle y cambio exacto de los tres: [`red-nat-turn-mafdet-origin-ca.md`](red-nat-turn-mafdet-origin-ca.md).
 - **Pendiente:** `MINIO_PUBLIC_URL` en amon (unir `feat/minio-url-publica`).
 - **Pendiente:** versionar `proxy-publico/` y `analitica/` en development.
 - **Pendiente:** charts de Kubernetes para thot, wadjet y coturn (hoy solo existen en el compose del .244).
