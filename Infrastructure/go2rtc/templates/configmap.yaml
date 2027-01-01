@@ -20,6 +20,17 @@ data:
       listen: ":8554"
       username: "${GO2RTC_USER}"
       password: "${GO2RTC_PASSWORD}"
+    {{- if .Values.rtmp.enabled }}
+    rtmp:
+      listen: ":{{ .Values.rtmp.port }}"
+    {{- with .Values.rtmp.streams }}
+    # Streams fijos para publicar por RTMP; amon no los toca (solo borra sus vision_id).
+    streams:
+      {{- range . }}
+      {{ . }}:
+      {{- end }}
+    {{- end }}
+    {{- end }}
     webrtc:
       listen: ":{{ .Values.webrtc.port }}"
       {{- with .Values.webrtc.candidates }}

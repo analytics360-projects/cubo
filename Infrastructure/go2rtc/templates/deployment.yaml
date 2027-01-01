@@ -47,6 +47,11 @@ spec:
             - name: rtsp
               containerPort: 8554
               protocol: TCP
+            {{- if .Values.rtmp.enabled }}
+            - name: rtmp
+              containerPort: {{ .Values.rtmp.port }}
+              protocol: TCP
+            {{- end }}
             - name: webrtc-tcp
               containerPort: {{ .Values.webrtc.port }}
               protocol: TCP

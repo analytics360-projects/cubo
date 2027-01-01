@@ -48,6 +48,16 @@ webrtc:
   #    username: usuario
   #    credential: secreto
 
+# Entrada RTMP (empuje) para equipos sin acceso entrante, p. ej. NVR Bolide en una red
+# privada del cliente (pestana RTMP del NVR). Apagado por omision. RTMP no lleva
+# credenciales: el nombre de cada stream es aleatorio y hace de llave, asi que NO se
+# escribe aqui; va en un values privado o con --set (rtmp.streams[0]=bolide_<sitio>_<hex>).
+# Publicar el puerto hacia internet (NodePort/LoadBalancer + NAT; en el .244 es 7156 -> 7156) sin Cloudflare.
+rtmp:
+  enabled: false
+  port: 1935
+  streams: []
+
 logLevel: info
 
 # Plantillas de la sección "ffmpeg:" del go2rtc.yaml. go2rtc 1.9.10 rechaza por API

@@ -11,6 +11,7 @@ Internet ── Cloudflare (proxy, TLS; Origin Rule al puerto 32443) ── NAT 
                                                ├─ /s3/         → MinIO   .244:7110
                                                └─ /analitica/  → Superset .243
 Equipos de campo (TCP crudo, sin Cloudflare) ── NAT 186.96.163.115:3001 → wadjet .244:3131
+NVR externos (RTMP, sin Cloudflare)          ── NAT 186.96.163.115:7156 → go2rtc .244:7156
 Celulares (TURN, UDP)                        ── NAT 3478 → coturn .244:7178 (Pendiente)
 Paneles de alarma (mafdet, en desarrollo)    ── NAT 3011-3013 → amon .244:7151-7153 (Pendiente)
 ```
@@ -43,7 +44,7 @@ del ambiente y debe cambiarse al entrar. No se escribe en ningún documento.
 |---|---|---|
 | `cuboip-horus` | **7143** (HTTPS), 7100 (HTTP → 301 a HTTPS) | Front (nginx). Hace de proxy en el mismo origen de `/api`, `/notifications`, `/ari` (amon) y `/thot/` (thot). Certificado de la CA propia "CuboIP Desarrollo CA" para el acceso por IP; por el dominio el certificado lo presenta Cloudflare. |
 | `cuboip-amon` | **7101** (HTTP) | API .NET. Aplica migraciones EF al arrancar. Salud: `/health`. |
-| `cuboip-go2rtc` | **7155** tcp/udp (WebRTC), 127.0.0.1:7102 (API, solo depuración) | Video de las cámaras. Candidato ICE `10.19.5.244:7155`. |
+| `cuboip-go2rtc` | **7155** tcp/udp (WebRTC), **7156** (RTMP de entrada), 127.0.0.1:7102 (API, solo depuración) | Video de las cámaras. Candidato ICE `10.19.5.244:7155`. RTMP: `rtmp: listen ":1935"` y un stream fijo por equipo externo (`bolide_<sitio>_<hex>`, el nombre hace de llave y no se versiona); hoy el del tótem de FONZ. |
 | `cuboip-minio` | **7110** (S3), **7111** (consola) | Almacenamiento de amon (bucket `cuboip`). |
 | `cuboip-redis` | — | Caché, pases de video, anillo de llaves, líder. |
 | `cuboip-ra-recorder` / `cuboip-ra-media` | — | Grabación continua y servidor de medios (solo amon, con token). |
@@ -71,6 +72,7 @@ del ambiente y debe cambiarse al entrar. No se escribe en ningún documento.
 | 3001/tcp | 10.19.5.244:3131 | wadjet (botones Eview; comando "Servidor GPRS" = `ip,186.96.163.115,3001`) | Hecho, probado desde internet |
 | 3478/udp y 3478/tcp | 10.19.5.244:7178 | coturn (TURN/STUN) | **Pendiente** (equipo de red) |
 | 7180-7199/udp | 10.19.5.244:7180-7199 (1:1) | Relevo de coturn | **Pendiente** (equipo de red) |
+| 7156/tcp | 10.19.5.244:7156 | go2rtc RTMP de entrada (video empujado por el NVR Bolide de FONZ: `rtmp://186.96.163.115:7156/<stream>`) | Hecho, probado desde internet (2026-11-20) |
 | 3011/tcp | 10.19.5.244:7151 | mafdet SIA-DC | **Pendiente**; mafdet en desarrollo |
 | 3012/tcp | 10.19.5.244:7152 | mafdet Visonic / Contact ID | **Pendiente**; mafdet en desarrollo |
 | 3013/tcp | 10.19.5.244:7153 | mafdet MLR2 | **Pendiente**; mafdet en desarrollo |
